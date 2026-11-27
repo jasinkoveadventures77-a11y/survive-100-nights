@@ -1,5 +1,5 @@
--- Postaví celú mapu z kódu: regióny, stromy, kamene, rudy, brány,
--- tábor s ohňom a portály do dungeonov. Funguje aj na prázdnom Baseplate.
+-- Builds the whole map from code: regions, trees, rocks, ores, gates,
+-- the camp with the fire, and dungeon portals. Works on an empty Baseplate.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
@@ -17,10 +17,10 @@ local rng = Random.new(1337)
 local mapFolder: Folder
 local gates = {} :: { [number]: { wall: BasePart, label: TextLabel } }
 
-local TOOL_NAMES = { [1] = "Kamenný krompáč", [2] = "Železný krompáč", [3] = "Kryštálový krompáč" }
+local TOOL_NAMES = { [1] = "a Stone Pickaxe", [2] = "an Iron Pickaxe", [3] = "a Crystal Pickaxe" }
 
 ---------------------------------------------------------------------------
--- Pomocné funkcie
+-- Helpers
 ---------------------------------------------------------------------------
 local function part(props: { [string]: any }): Part
 	local p = Instance.new("Part")
@@ -61,7 +61,7 @@ function World.regionOf(x: number): number
 	return math.clamp(i, 1, #Config.Regions)
 end
 
--- vráti minX, maxX, minZ, maxZ
+-- returns minX, maxX, minZ, maxZ
 function World.regionBounds(i: number): (number, number, number, number)
 	local cx = World.regionCenterX(i)
 	local h = Config.REGION_SIZE / 2
@@ -69,7 +69,7 @@ function World.regionBounds(i: number): (number, number, number, number)
 end
 
 ---------------------------------------------------------------------------
--- Modely surovín
+-- Resource node models
 ---------------------------------------------------------------------------
 local function buildNodeModel(kind: string, pos: Vector3): (Model, BasePart)
 	local m = Instance.new("Model")
@@ -133,7 +133,7 @@ local function buildNodeModel(kind: string, pos: Vector3): (Model, BasePart)
 			})
 		end
 	else
-		-- kamene a rudy
+		-- rocks and ores
 		local size = Vector3.new(rng:NextNumber(4, 6), rng:NextNumber(3, 4.5), rng:NextNumber(4, 6))
 		local rockColor = Color3.fromRGB(110, 110, 115)
 		if kind == "AshVein" then
@@ -185,7 +185,7 @@ local function spawnNode(kind: string, pos: Vector3)
 	local model, main = buildNodeModel(kind, pos)
 
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = kind == "Bush" and "Zbierať" or "Ťažiť"
+	prompt.ActionText = kind == "Bush" and "Gather" or "Harvest"
 	prompt.ObjectText = def.name
 	prompt.HoldDuration = def.hold
 	prompt.MaxActivationDistance = 11
@@ -202,7 +202,7 @@ local function spawnNode(kind: string, pos: Vector3)
 	prompt.Triggered:Connect(function(player)
 		local tier = PlayerData.getToolTier(player)
 		if tier < def.tier then
-			Net.notify(player, "Potrebuješ " .. TOOL_NAMES[def.tier] .. "!", "bad")
+			Net.notify(player, "You need " .. TOOL_NAMES[def.tier] .. "!", "bad")
 			return
 		end
 		local amount = def.amount + math.floor(tier / 2)
@@ -210,7 +210,7 @@ local function spawnNode(kind: string, pos: Vector3)
 		PlayerData.addXP(player, def.xp)
 		Net.notify(player, "+" .. amount .. " " .. Config.Items[def.item].name, "info")
 
-		-- surovina sa vyčerpá a po čase znova narastie
+		-- the node is depleted and grows back after a while
 		prompt.Enabled = false
 		for p in originals do
 			p.Transparency = 0.85
@@ -229,7 +229,7 @@ local function spawnNode(kind: string, pos: Vector3)
 end
 
 ---------------------------------------------------------------------------
--- Tábor
+-- Camp
 ---------------------------------------------------------------------------
 local function buildCamp()
 	local camp = Instance.new("Model")
@@ -281,7 +281,7 @@ local function buildCamp()
 	light.Parent = fire
 	World.firePart = fire
 
-	-- pracovný stôl na craftenie
+	-- crafting workbench
 	local bench = part({
 		Name = "Workbench",
 		Size = Vector3.new(6, 3, 3),
@@ -290,7 +290,7 @@ local function buildCamp()
 		Material = Enum.Material.WoodPlanks,
 		Parent = camp,
 	})
-	billboard(bench, "Pracovný stôl (stlač C)", 4, Color3.fromRGB(255, 220, 150))
+	billboard(bench, "Workbench (press C)", 4, Color3.fromRGB(255, 220, 150))
 
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "CampSpawn"
@@ -307,7 +307,7 @@ local function buildCamp()
 end
 
 ---------------------------------------------------------------------------
--- Portály do dungeonov
+-- Dungeon portals
 ---------------------------------------------------------------------------
 local function buildPortal(chapterIndex: number)
 	local ch = Config.Chapters[chapterIndex]
@@ -350,7 +350,7 @@ local function buildPortal(chapterIndex: number)
 	light.Parent = inner
 
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Vstúpiť"
+	prompt.ActionText = "Enter"
 	prompt.ObjectText = ch.dungeonName
 	prompt.HoldDuration = 0.5
 	prompt.MaxActivationDistance = 12
@@ -366,7 +366,7 @@ local function buildPortal(chapterIndex: number)
 end
 
 ---------------------------------------------------------------------------
--- Brány medzi regiónmi
+-- Gates between regions
 ---------------------------------------------------------------------------
 local function buildGate(regionIndex: number)
 	local x = World.regionCenterX(regionIndex) - Config.REGION_SIZE / 2
@@ -403,13 +403,13 @@ function World.updateGates(keys: number)
 		else
 			g.wall.CanCollide = true
 			g.wall.Transparency = 0.2
-			g.label.Text = "🔒 " .. r.name .. "\nPotrebuješ " .. r.needKeys .. " úlomkov plameňa"
+			g.label.Text = "🔒 " .. r.name .. "\nYou need " .. r.needKeys .. " Flame Shards"
 		end
 	end
 end
 
 ---------------------------------------------------------------------------
--- Stavba mapy
+-- Map building
 ---------------------------------------------------------------------------
 local function farFromSpecialSpots(pos: Vector3): boolean
 	if (pos - World.CAMP_POS).Magnitude < 32 then
@@ -425,7 +425,7 @@ local function farFromSpecialSpots(pos: Vector3): boolean
 end
 
 function World.init()
-	-- odstráň predvolený Baseplate a spawn zo šablóny
+	-- remove the template's default Baseplate and spawn
 	for _, name in { "Baseplate", "SpawnLocation" } do
 		local old = workspace:FindFirstChild(name)
 		if old then
@@ -467,7 +467,7 @@ function World.init()
 		end
 	end
 
-	-- neviditeľné okrajové steny
+	-- invisible border walls
 	local totalMinX = -size / 2
 	local totalMaxX = (regionCount - 0.5) * size
 	local totalLen = totalMaxX - totalMinX

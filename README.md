@@ -1,92 +1,97 @@
-# Posledný Plameň: 100 nocí
+# Survive 100 Nights: The Last Flame
 
-Survival RPG pre Roblox. Popolavý Kráľ ukradol slnko a rozbil Prvý plameň na 10 úlomkov.
-Musíš prežiť **100 nocí**, udržať táborák, craftiť výbavu, čistiť dungeony a zabíjať bossov.
-Každý boss dropne úlomok (kľúč), ktorý odomkne ďalší dungeon a nové regióny.
-Na 100. noc príde k ohňu samotný Kráľ.
+A story-driven survival RPG for Roblox.
 
-## Ako hru otvoriť v Roblox Studiu
+The Ashen King stole the sun and shattered the First Flame into 10 shards.
+You have to **survive 100 nights**: keep the campfire burning, craft gear, clear dungeons and defeat bosses.
+Every boss drops a Flame Shard, which works as a key: it unlocks the next dungeon and new regions of the map.
+On night 100, the King himself comes to your fire.
 
-1. Dvakrát klikni na **`PoslednyPlamen.rbxlx`**. Otvorí sa v Roblox Studiu.
-2. Stlač **Play** (F5).
+## How to open it in Roblox Studio
 
-Celá mapa sa postaví sama z kódu, nemusíš nič stavať.
+1. Download this repository (green **Code** button → **Download ZIP**) and unzip it.
+2. Double-click **`Survive100Nights.rbxlx`**. It opens in Roblox Studio.
+3. Press **Play** (F5).
 
-Ak niečo zmeníš v priečinku `src`, súbor hry znova zostavíš týmto príkazom:
+The whole map builds itself from code, so you don't have to build anything.
+
+If you change anything in the `src` folder, rebuild the game file with:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-(Ak používaš Rojo, funguje aj `rojo serve`.)
+(If you use Rojo, `rojo serve` works too.)
 
-## Ovládanie
+## Controls
 
-| Kláves | Akcia |
+| Key | Action |
 |---|---|
-| Klik / F | útok (podrž pre neustále útočenie) |
-| E | ťažiť strom alebo kameň, priložiť drevo do ohňa, vstúpiť do portálu |
-| C | crafting menu (funguje len pri táboráku) |
-| 1 / 2 | zjesť bobule / použiť obväz |
+| Click / F | attack (hold to keep attacking) |
+| E | harvest trees and rocks, add wood to the fire, enter portals |
+| C | crafting menu (only works near the campfire) |
+| 1 / 2 | eat berries / use a bandage |
 
-Na mobile sú na obrazovke tlačidlá.
+On mobile, there are buttons on the screen.
 
-## Ako hra funguje
+## How the game works
 
-- **Deň:** ťažíš drevo, kamene a rudy a craftíš.
-- **Noc:** z tmy prichádzajú príšery, ktoré každou nocou silnejú. Do svetla táboráka nevojdú a pália sa v ňom.
-- **Táborák:** stále mu ubúda palivo. Prikladaj drevo (E). Ak v noci vyhasne, mrzneš a strácaš HP.
-- **Smrť:** oživíš sa pri ohni, ale stratíš 25 % surovín.
-- **Level:** XP dostávaš za ťaženie, zabíjanie a craftenie. Každý level ti pridá HP a poškodenie.
+- **Day:** gather wood, stone and ores, and craft gear.
+- **Night:** monsters come out of the dark, and they get stronger every night. They can't enter the campfire's light, and they burn if they try.
+- **Campfire:** it keeps losing fuel, so add wood (E). If it goes out at night, you freeze and lose HP.
+- **Death:** you respawn at the fire, but you lose 25% of your materials.
+- **Levels:** you earn XP by harvesting, killing and crafting. Every level gives you more HP and damage.
 
-### Príbeh: 10 kapitol, každá má 10 nocí
+### Story: 10 chapters, 10 nights each
 
-| Kapitola | Dungeon sa otvorí | Boss | Odmena |
+| Chapter | Dungeon opens | Boss | Reward |
 |---|---|---|---|
-| I | noc 5 | Hniloba Koreňov | úlomok 1 |
-| II | noc 15 | Vlčia Matriarcha | úlomok 2, otvorí **Kamenné pláne** (železo) |
-| III | noc 25 | Kamenný Obor | úlomok 3 |
-| IV | noc 35 | Bažinná Vdova | úlomok 4, otvorí **Kryštálové hlbiny** |
-| V | noc 45 | Kryštálový Golem | úlomok 5 |
-| VI | noc 55 | Bledá Mora | úlomok 6 |
-| VII | noc 65 | Strážca Hlbín | úlomok 7, otvorí **Popolavé pustatiny** |
-| VIII | noc 75 | Popolavý Červ | úlomok 8 |
-| IX | noc 85 | Kováčka Tieňov | úlomok 9 |
-| X | noc 95 | Hlas Kráľa | Srdce plameňa (úlomok 10) |
-| Finále | noc 100 | **Popolavý Kráľ** | bez 10 úlomkov je nezraniteľný |
+| I | night 5 | Rootrot | Shard 1 |
+| II | night 15 | Wolf Matriarch | Shard 2, opens the **Stone Plains** (iron) |
+| III | night 25 | Stone Giant | Shard 3 |
+| IV | night 35 | Swamp Widow | Shard 4, opens the **Crystal Depths** |
+| V | night 45 | Crystal Golem | Shard 5 |
+| VI | night 55 | Pale Mara | Shard 6 |
+| VII | night 65 | Warden of the Deep | Shard 7, opens the **Ashen Wastes** |
+| VIII | night 75 | Ash Wyrm | Shard 8 |
+| IX | night 85 | Shadow Smith | Shard 9 |
+| X | night 95 | Voice of the King | Heart of the Flame (Shard 10) |
+| Finale | night 100 | **The Ashen King** | invulnerable without all 10 shards |
 
-Do dungeonu sa dostaneš len vtedy, keď už máš úlomok z predošlého. Boss každých pár sekúnd udrie do zeme (uhni z červeného kruhu) a pri polovici HP privolá posily.
+You can only enter a dungeon once you have the shard from the previous one. Every few seconds a boss slams the ground (get out of the red circle), and at half HP it calls in reinforcements.
 
-## Testovanie v Studiu
+## Testing in Studio
 
-V Studiu ide čas rýchlejšie a do chatu môžeš písať príkazy:
+In Studio, time runs faster, and you can type these commands in the chat:
 
-- `/noc 5`: skočí na noc 5 (napríklad na otestovanie prvého dungeonu)
-- `/suroviny`: dá ti 50 kusov každej suroviny
-- `/kluce 9`: nastaví počet úlomkov
+- `/night 5`: jump to night 5 (for example, to test the first dungeon)
+- `/resources`: get 50 of every material
+- `/shards 9`: set the number of Flame Shards
 
-V hre zverejnenej na Roblox tieto príkazy nefungujú.
+These commands don't work in the published game.
 
-## Kde čo zmeniť
+## Where to change things
 
-Všetky čísla sú v **`src/shared/Config.luau`**: dĺžka dňa a noci, recepty, bossovia, príbehové texty, sila príšer a palivo ohňa.
+All the numbers are in **`src/shared/Config.luau`**: day and night length, recipes, bosses, story text, monster strength and campfire fuel.
 
-| Súbor | Čo robí |
+| File | What it does |
 |---|---|
-| `src/server/Main.server.luau` | spúšťa všetko a obsahuje testovacie príkazy |
-| `src/server/Systems/World.luau` | stavba mapy, suroviny, brány, portály |
-| `src/server/Systems/DayNight.luau` | deň a noc, táborák, nočné príšery |
-| `src/server/Systems/Enemies.luau` | AI príšer a bossov |
-| `src/server/Systems/Progression.luau` | príbeh, dungeony, úlomky, finálny boss |
-| `src/server/Systems/Combat.luau` | útok a liečenie |
-| `src/server/Systems/Crafting.luau` | craftenie |
-| `src/server/Systems/PlayerData.luau` | inventár, výbava, levely |
-| `src/client/HUD.client.luau` | obrazovka hráča, crafting menu, ovládanie |
+| `src/server/Main.server.luau` | starts everything and contains the test commands |
+| `src/server/Systems/World.luau` | builds the map, resources, gates and portals |
+| `src/server/Systems/DayNight.luau` | day and night, the campfire, night monsters |
+| `src/server/Systems/Enemies.luau` | monster and boss AI |
+| `src/server/Systems/Progression.luau` | story, dungeons, shards and the final boss |
+| `src/server/Systems/Combat.luau` | attacking and healing |
+| `src/server/Systems/Crafting.luau` | crafting |
+| `src/server/Systems/PlayerData.luau` | inventory, gear and levels |
+| `src/client/HUD.client.luau` | the player's screen, crafting menu and controls |
 
-## Nápady na ďalšie kroky
+## Planned updates
 
-- ukladanie postupu (DataStore), aby sa 100 nocí nemuselo prejsť naraz
-- vlastné 3D modely príšer a bossov namiesto kociek
-- zvuky, hudba a animácie útoku
-- triedy postáv (lovec, liečiteľ, kováč) a strom schopností
-- vedľajšie questy od NPC v tábore
+- saving progress (DataStore), so you don't have to play all 100 nights in one sitting
+- a new map every 10 nights instead of chapters on one map
+- enchanting (Burning, Frost, Lifesteal, Chain, Thorns…)
+- character classes (Hunter, Healer, Blacksmith, Mage)
+- companions and pets
+- NPC side quests in camp
+- custom 3D models, sounds, music and attack animations

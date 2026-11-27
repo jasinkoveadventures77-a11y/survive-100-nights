@@ -1,8 +1,8 @@
--- Inventár, výbava, levely a XP hráča.
--- Všetko je uložené ako atribúty na objekte Player, takže to klient vidí hneď.
---   inv_<Item>  = počet
---   eq_<Výbava> = true
---   Level, XP, XPNext, Dungeon (číslo kapitoly alebo 0)
+-- Player inventory, gear, levels and XP.
+-- Everything is stored as attributes on the Player object, so the client sees it instantly.
+--   inv_<Item>  = count
+--   eq_<Gear>   = true
+--   Level, XP, XPNext, Dungeon (chapter number, or 0 when in the world)
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -13,7 +13,7 @@ local Bus = require(script.Parent.Bus)
 local PlayerData = {}
 
 ---------------------------------------------------------------------------
--- Inventár
+-- Inventory
 ---------------------------------------------------------------------------
 function PlayerData.count(player: Player, item: string): number
 	return player:GetAttribute("inv_" .. item) or 0
@@ -54,7 +54,7 @@ function PlayerData.giveLoot(player: Player, loot: { [string]: number })
 end
 
 ---------------------------------------------------------------------------
--- Výbava
+-- Gear
 ---------------------------------------------------------------------------
 function PlayerData.hasEquip(player: Player, id: string): boolean
 	return player:GetAttribute("eq_" .. id) == true
@@ -87,7 +87,7 @@ function PlayerData.getToolTier(player: Player): number
 	return def and def.tier or 0
 end
 
--- Zbraň v ruke postavy (len vizuál)
+-- Weapon in the character's hand (visual only)
 function PlayerData.refreshWeaponVisual(player: Player)
 	local char = player.Character
 	if not char then
@@ -128,7 +128,7 @@ function PlayerData.giveEquip(player: Player, id: string)
 end
 
 ---------------------------------------------------------------------------
--- Level a XP
+-- Levels and XP
 ---------------------------------------------------------------------------
 local function applyMaxHealth(player: Player, heal: boolean)
 	local char = player.Character
@@ -170,12 +170,12 @@ function PlayerData.addXP(player: Player, amount: number)
 	end
 	if leveled then
 		applyMaxHealth(player, true)
-		Net.notify(player, "LEVEL UP! Si level " .. level, "good")
+		Net.notify(player, "LEVEL UP! You are now level " .. level, "good")
 	end
 end
 
 ---------------------------------------------------------------------------
--- Zranenie hráča (počíta s brnením)
+-- Damaging the player (armor reduces it)
 ---------------------------------------------------------------------------
 function PlayerData.damagePlayer(player: Player, amount: number)
 	local char = player.Character
@@ -197,7 +197,7 @@ function PlayerData.heal(player: Player, amount: number): boolean
 end
 
 ---------------------------------------------------------------------------
--- Pripojenie hráča
+-- Player joining
 ---------------------------------------------------------------------------
 local function onCharacter(player: Player, char: Model)
 	local hum = char:WaitForChild("Humanoid") :: Humanoid
@@ -206,7 +206,7 @@ local function onCharacter(player: Player, char: Model)
 	task.defer(PlayerData.refreshWeaponVisual, player)
 
 	hum.Died:Connect(function()
-		-- pri smrti stratíš časť surovín
+		-- on death you lose part of your materials
 		local lost = {}
 		for _, item in Config.ItemOrder do
 			local have = PlayerData.count(player, item)
@@ -216,9 +216,9 @@ local function onCharacter(player: Player, char: Model)
 				table.insert(lost, loss .. " " .. Config.Items[item].name)
 			end
 		end
-		local text = "Zomrel si."
+		local text = "You died."
 		if #lost > 0 then
-			text ..= " Stratil si: " .. table.concat(lost, ", ")
+			text ..= " You lost: " .. table.concat(lost, ", ")
 		end
 		Net.notify(player, text, "bad")
 		Bus.fire("PlayerDied", player)
@@ -257,7 +257,7 @@ function PlayerData.init()
 	end
 end
 
--- Živé postavy hráčov: { {player, root, humanoid} }
+-- Living player characters: { {player, root, humanoid} }
 function PlayerData.aliveCharacters()
 	local list = {}
 	for _, p in Players:GetPlayers() do

@@ -1,10 +1,10 @@
-# Zostaví z priečinka src súbor PoslednyPlamen.rbxlx, ktorý otvoríš v Roblox Studiu.
-# Spustenie:  powershell -ExecutionPolicy Bypass -File build.ps1
-# (Nepotrebuje Rojo. Ak Rojo máš, môžeš použiť aj: rojo build -o PoslednyPlamen.rbxlx)
+# Builds Survive100Nights.rbxlx from the src folder, so you can open it in Roblox Studio.
+# Run:  powershell -ExecutionPolicy Bypass -File build.ps1
+# (Rojo isn't required. If you have Rojo, you can also use: rojo build -o Survive100Nights.rbxlx)
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$out = Join-Path $root 'PoslednyPlamen.rbxlx'
+$out = Join-Path $root 'Survive100Nights.rbxlx'
 $sb = New-Object System.Text.StringBuilder
 $script:ref = 0
 
@@ -65,4 +65,4 @@ Add-Line "<Item class=`"TextChatService`" referent=`"$(Get-Ref)`"><Properties><s
 Add-Line '</roblox>'
 
 [System.IO.File]::WriteAllText($out, $sb.ToString(), (New-Object System.Text.UTF8Encoding($false)))
-Write-Host "Hotovo: $out"
+Write-Host "Done: $out"

@@ -1,5 +1,5 @@
--- Vytvára RemoteEventy na komunikáciu server <-> klient
--- a zdieľaný stav hry (atribúty na ReplicatedStorage.GameState).
+-- Creates the RemoteEvents for server <-> client communication
+-- and the shared game state (attributes on ReplicatedStorage.GameState).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = {}

@@ -1,5 +1,5 @@
--- Posledný Plameň: 100 nocí
--- Hlavný serverový skript: spustí všetky systémy v správnom poradí.
+-- Survive 100 Nights: The Last Flame
+-- Main server script: starts every system in the right order.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TextChatService = game:GetService("TextChatService")
@@ -24,9 +24,9 @@ Enemies.init()
 Combat.init()
 Crafting.init()
 Progression.init()
-DayNight.init() -- musí byť posledný, spúšťa 1. deň
+DayNight.init() -- must be last, it starts day 1
 
--- Nový hráč dostane úvod aktuálnej kapitoly
+-- New players get the intro of the current chapter
 Players.PlayerAdded:Connect(function(player)
 	task.delay(5, function()
 		if not player.Parent then
@@ -39,10 +39,10 @@ Players.PlayerAdded:Connect(function(player)
 end)
 
 ---------------------------------------------------------------------------
--- Testovacie príkazy do chatu (fungujú LEN v Roblox Studiu):
---   /noc 5      skoč na deň pred nocou 5
---   /suroviny   daj mi kopu surovín
---   /kluce 3    nastav počet úlomkov
+-- Test commands for the chat (they ONLY work in Roblox Studio):
+--   /night 5      jump to the day before night 5
+--   /resources    give me lots of materials
+--   /shards 3     set the number of Flame Shards
 ---------------------------------------------------------------------------
 if RunService:IsStudio() then
 	local function command(alias: string, handler: (Player, { string }) -> ())
@@ -58,24 +58,24 @@ if RunService:IsStudio() then
 		end)
 	end
 
-	command("noc", function(player, args)
+	command("night", function(player, args)
 		local n = tonumber(args[2]) or 1
 		DayNight.skipTo(n)
-		Net.notify(player, "[DEV] Skok na noc " .. n, "info")
+		Net.notify(player, "[DEV] Jumped to night " .. n, "info")
 	end)
 
-	command("suroviny", function(player)
+	command("resources", function(player)
 		for _, item in Config.ItemOrder do
 			PlayerData.add(player, item, 50)
 		end
-		Net.notify(player, "[DEV] +50 všetkého", "info")
+		Net.notify(player, "[DEV] +50 of everything", "info")
 	end)
 
-	command("kluce", function(player, args)
+	command("shards", function(player, args)
 		local n = tonumber(args[2]) or 0
 		Progression.setKeys(n)
-		Net.notify(player, "[DEV] Úlomky: " .. n, "info")
+		Net.notify(player, "[DEV] Flame Shards: " .. n, "info")
 	end)
 end
 
-print("[Posledný Plameň] Server pripravený.")
+print("[Survive 100 Nights] Server ready.")

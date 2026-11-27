@@ -1,5 +1,5 @@
--- Útok hráča. Klient len pošle "chcem útočiť", server overí cooldown,
--- nájde príšery pred hráčom a zraní ich (klient nemôže podvádzať).
+-- Player attacks. The client only says "I want to attack"; the server checks the cooldown,
+-- finds monsters in front of the player and damages them (so the client can't cheat).
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -54,7 +54,7 @@ local function onAttack(player: Player)
 	for _, entry in Enemies.getNear(root.Position, Config.ATTACK_RANGE, zone) do
 		local to = entry.body.Position - root.Position
 		to = Vector3.new(to.X, 0, to.Z)
-		-- len príšery pred hráčom (alebo úplne pri ňom)
+		-- only monsters in front of the player (or right next to them)
 		if to.Magnitude < entry.radius + 2 or to.Unit:Dot(look) > 0.2 then
 			table.insert(hits, { entry = entry, d = to.Magnitude })
 		end
@@ -76,12 +76,12 @@ local function onUseItem(player: Player, itemId: any)
 		return
 	end
 	if PlayerData.count(player, itemId) <= 0 then
-		Net.notify(player, "Nemáš " .. def.name, "bad")
+		Net.notify(player, "You don't have any " .. def.name, "bad")
 		return
 	end
 	if PlayerData.heal(player, def.heal) then
 		PlayerData.remove(player, itemId, 1)
-		Net.notify(player, "Použil si " .. def.name .. " (+" .. def.heal .. " HP)", "good")
+		Net.notify(player, "Used " .. def.name .. " (+" .. def.heal .. " HP)", "good")
 	end
 end
 

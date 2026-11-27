@@ -1,5 +1,5 @@
--- Jednoduchý "event bus": systémy sa navzájom informujú bez toho,
--- aby sa museli priamo poznať.
+-- A simple event bus: systems can notify each other
+-- without needing to know about each other directly.
 local Bus = {}
 
 local listeners: { [string]: { (...any) -> () } } = {}

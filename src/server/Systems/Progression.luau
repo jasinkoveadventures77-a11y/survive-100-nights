@@ -1,4 +1,4 @@
--- Príbeh, dungeony, bossovia, úlomky (kľúče) a finálny boss na 100. noc.
+-- Story, dungeons, bosses, Flame Shards (keys) and the final boss on night 100.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -25,7 +25,7 @@ local function currentNight(): number
 end
 
 ---------------------------------------------------------------------------
--- Ukazovateľ HP bossa v HUD
+-- Boss HP bar in the HUD
 ---------------------------------------------------------------------------
 local function setBossBar(player: Player, entry)
 	if entry and not entry.dead then
@@ -39,7 +39,7 @@ local function setBossBar(player: Player, entry)
 end
 
 ---------------------------------------------------------------------------
--- Portály
+-- Portals
 ---------------------------------------------------------------------------
 local function refreshPortals()
 	local k = keys()
@@ -51,11 +51,11 @@ local function refreshPortals()
 		end
 		local text, open
 		if k >= c then
-			text, open = "✔ " .. ch.dungeonName .. "\n(vyčistené)", false
+			text, open = "✔ " .. ch.dungeonName .. "\n(cleared)", false
 		elseif k < c - 1 then
-			text, open = "🔒 " .. ch.dungeonName .. "\nPotrebuješ úlomok č. " .. (c - 1), false
+			text, open = "🔒 " .. ch.dungeonName .. "\nNeeds Flame Shard #" .. (c - 1), false
 		elseif n < ch.dungeonNight then
-			text, open = ch.dungeonName .. "\nOtvorí sa v noc " .. ch.dungeonNight, false
+			text, open = ch.dungeonName .. "\nOpens on night " .. ch.dungeonNight, false
 		else
 			text, open = "⚔ " .. ch.dungeonName .. "\nBoss: " .. ch.boss.name, true
 		end
@@ -65,7 +65,7 @@ local function refreshPortals()
 end
 
 ---------------------------------------------------------------------------
--- Arény dungeonov (postavené ďaleko od mapy)
+-- Dungeon arenas (built far away from the map)
 ---------------------------------------------------------------------------
 local function arenaOrigin(c: number): Vector3
 	return Vector3.new(3000, 0, (c - 1) * 400)
@@ -95,7 +95,7 @@ local function buildArena(c: number)
 		wall(Vector3.new(ARENA_SIZE, 30, 4), o + Vector3.new(0, 15, s * h), dark)
 		wall(Vector3.new(4, 30, ARENA_SIZE), o + Vector3.new(s * h, 15, 0), dark)
 	end
-	-- strop, aby bola tma
+	-- ceiling, so it's dark inside
 	wall(Vector3.new(ARENA_SIZE, 2, ARENA_SIZE), o + Vector3.new(0, 31, 0), dark)
 
 	for _, corner in { Vector3.new(-1, 0, -1), Vector3.new(1, 0, -1), Vector3.new(-1, 0, 1), Vector3.new(1, 0, 1), Vector3.new(0, 0, 0) } do
@@ -119,8 +119,8 @@ local function buildArena(c: number)
 	local exit = wall(Vector3.new(8, 1, 8), o + Vector3.new(0, 0.5, h - 8), Color3.fromRGB(80, 200, 255), Enum.Material.Neon)
 	exit.Name = "Exit"
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Odísť"
-	prompt.ObjectText = "Späť do sveta"
+	prompt.ActionText = "Leave"
+	prompt.ObjectText = "Back to the world"
 	prompt.HoldDuration = 1
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = exit
@@ -133,7 +133,7 @@ local function buildArena(c: number)
 end
 
 ---------------------------------------------------------------------------
--- Priebeh dungeonu
+-- Dungeon runs
 ---------------------------------------------------------------------------
 local function minionDef(c: number)
 	local base = Config.NightMonsters[math.clamp(math.ceil(c / 2), 1, #Config.NightMonsters)]
@@ -178,7 +178,7 @@ local function bossDefeated(c: number)
 		World.updateGates(c)
 		Bus.fire("KeyObtained", c)
 	end
-	Net.notify(nil, ch.boss.name .. " padol! Úlomok plameňa " .. c .. "/10 získaný.", "big")
+	Net.notify(nil, ch.boss.name .. " has fallen! Flame Shard " .. c .. "/10 obtained.", "big")
 	Net.notify(nil, ch.outro, "story")
 	for _, p in playersIn(c) do
 		PlayerData.giveLoot(p, ch.loot)
@@ -220,7 +220,7 @@ local function startRun(c: number)
 			end
 		end,
 		onHalf = function(entry)
-			Net.notify(nil, entry.name .. " volá posily!", "bad")
+			Net.notify(nil, entry.name .. " calls for reinforcements!", "bad")
 			for i = 1, 3 do
 				local a = i / 3 * math.pi * 2
 				Enemies.spawn(mdef, entry.body.Position + Vector3.new(math.cos(a) * 10, 0, math.sin(a) * 10), { zone = c, aggro = 90 })
@@ -239,13 +239,13 @@ local function enter(player: Player, c: number)
 	local ch = Config.Chapters[c]
 	local k = keys()
 	if k >= c then
-		Net.notify(player, "Tento dungeon je už vyčistený.", "info")
+		Net.notify(player, "This dungeon has already been cleared.", "info")
 		return
 	elseif k < c - 1 then
-		Net.notify(player, "Najprv získaj úlomok z dungeonu " .. Config.Chapters[c - 1].dungeonName .. ".", "bad")
+		Net.notify(player, "First get the shard from " .. Config.Chapters[c - 1].dungeonName .. ".", "bad")
 		return
 	elseif currentNight() < ch.dungeonNight then
-		Net.notify(player, "Brána sa otvorí v noc " .. ch.dungeonNight .. ".", "bad")
+		Net.notify(player, "This gate opens on night " .. ch.dungeonNight .. ".", "bad")
 		return
 	end
 	local char = player.Character
@@ -259,7 +259,7 @@ local function enter(player: Player, c: number)
 	run.players[player] = true
 	player:SetAttribute("Dungeon", c)
 	char:PivotTo(CFrame.new(run.origin + Vector3.new(math.random(-6, 6), 4, ARENA_SIZE / 2 - 18)))
-	Net.notify(player, ch.dungeonName .. ": poraz bossa " .. ch.boss.name .. "!", "big")
+	Net.notify(player, ch.dungeonName .. ": defeat " .. ch.boss.name .. "!", "big")
 	if not run.active then
 		startRun(c)
 	end
@@ -292,7 +292,7 @@ local function onPlayerGone(player: Player)
 end
 
 ---------------------------------------------------------------------------
--- Finálny boss
+-- Final boss
 ---------------------------------------------------------------------------
 local function spawnFinalBoss()
 	if finalBoss and not finalBoss.dead then
@@ -337,7 +337,7 @@ local function spawnFinalBoss()
 				setBossBar(p, nil)
 			end
 			DayNight.win()
-			Net.notify(nil, "VÍŤAZSTVO!", "big")
+			Net.notify(nil, "VICTORY!", "big")
 			Net.notify(nil, Config.FinalBoss.ending, "story")
 		end,
 	})
@@ -345,7 +345,7 @@ local function spawnFinalBoss()
 end
 
 ---------------------------------------------------------------------------
--- Pre testovanie
+-- For testing
 ---------------------------------------------------------------------------
 function Progression.setKeys(n: number)
 	n = math.clamp(n, 0, #Config.Chapters)
@@ -375,8 +375,8 @@ function Progression.init()
 	Bus.on("NightStart", function(n: number)
 		for c, ch in Config.Chapters do
 			if ch.dungeonNight == n then
-				local extra = keys() < c - 1 and " (najprv však potrebuješ predošlý úlomok)" or ""
-				Net.notify(nil, "Brána do dungeonu " .. ch.dungeonName .. " sa otvorila!" .. extra, "good")
+				local extra = keys() < c - 1 and " (but you need the previous shard first)" or ""
+				Net.notify(nil, "The gate to " .. ch.dungeonName .. " has opened!" .. extra, "good")
 			end
 		end
 		if n >= Config.TOTAL_NIGHTS then
@@ -388,7 +388,7 @@ function Progression.init()
 	Bus.on("KeyObtained", function(c: number)
 		if c >= #Config.Chapters and finalBoss and not finalBoss.dead then
 			Enemies.setShielded(finalBoss, false)
-			Net.notify(nil, "Srdce plameňa rozbilo Kráľov štít!", "good")
+			Net.notify(nil, "The Heart of the Flame shatters the King's shield!", "good")
 		end
 	end)
 

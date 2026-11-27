@@ -1,4 +1,4 @@
--- Cyklus dňa a noci (100 nocí), táborák a spawn nočných príšer.
+-- Day/night cycle (100 nights), the campfire, and night monster spawning.
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -24,7 +24,7 @@ local fuel = Config.Fire.start
 local won = false
 
 ---------------------------------------------------------------------------
--- Osvetlenie
+-- Lighting
 ---------------------------------------------------------------------------
 local atmosphere: Atmosphere
 
@@ -61,7 +61,7 @@ local function tweenLighting(isNight: boolean)
 end
 
 ---------------------------------------------------------------------------
--- Táborák
+-- Campfire
 ---------------------------------------------------------------------------
 local function fireRadius(): number
 	local f = Config.Fire
@@ -95,19 +95,19 @@ local function setupCampfirePrompt()
 		return
 	end
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Priložiť drevo"
-	prompt.ObjectText = "Posledný plameň"
+	prompt.ActionText = "Add Wood"
+	prompt.ObjectText = "The Last Flame"
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = core
 	prompt.Triggered:Connect(function(player)
 		if fuel >= Config.Fire.max - 1 then
-			Net.notify(player, "Oheň už horí naplno.", "info")
+			Net.notify(player, "The fire is already burning at full strength.", "info")
 			return
 		end
 		if not PlayerData.remove(player, "Wood", 1) then
-			Net.notify(player, "Nemáš drevo!", "bad")
+			Net.notify(player, "You don't have any wood!", "bad")
 			return
 		end
 		fuel = math.min(Config.Fire.max, fuel + Config.Fire.woodValue)
@@ -117,7 +117,7 @@ local function setupCampfirePrompt()
 end
 
 ---------------------------------------------------------------------------
--- Nočné príšery
+-- Night monsters
 ---------------------------------------------------------------------------
 local function pickMonster(n: number)
 	local options = {}
@@ -126,7 +126,7 @@ local function pickMonster(n: number)
 			table.insert(options, m)
 		end
 	end
-	-- novšie (silnejšie) príšery majú vyššiu šancu
+	-- newer (stronger) monsters have a higher chance
 	local total = 0
 	for i in options do
 		total += i
@@ -182,7 +182,7 @@ local function spawnNightWave(n: number)
 end
 
 ---------------------------------------------------------------------------
--- Hlavná slučka
+-- Main loop
 ---------------------------------------------------------------------------
 local function startDay(n: number)
 	phase = "day"
@@ -201,11 +201,11 @@ local function startNight(n: number)
 	timeLeft = NIGHT
 	Net.setState("IsNight", true)
 	tweenLighting(true)
-	Net.notify(nil, "NOC " .. n .. " / " .. Config.TOTAL_NIGHTS, "big")
+	Net.notify(nil, "NIGHT " .. n .. " / " .. Config.TOTAL_NIGHTS, "big")
 	Bus.fire("NightStart", n)
 end
 
--- Na testovanie: preskoč rovno na deň pred nocou n
+-- For testing: jump straight to the day before night n
 function DayNight.skipTo(n: number)
 	n = math.clamp(n, 1, Config.TOTAL_NIGHTS)
 	startDay(n)
@@ -236,7 +236,7 @@ function DayNight.init()
 		end
 		timeLeft -= dt
 
-		-- hodiny na oblohe
+		-- sky clock
 		if phase == "day" then
 			local a = 1 - timeLeft / DAY
 			Lighting.ClockTime = 6.5 + a * 11.5
@@ -246,7 +246,7 @@ function DayNight.init()
 		end
 		Net.setState("TimeLeft", math.max(0, math.ceil(timeLeft)))
 
-		-- palivo
+		-- fuel
 		local drain = phase == "night" and Config.Fire.drainNight or Config.Fire.drainDay
 		local before = fuel
 		fuel = math.max(0, fuel - drain * dt)
@@ -260,7 +260,7 @@ function DayNight.init()
 				spawnTimer = 0
 				spawnNightWave(night)
 			end
-			-- vyhasnutý oheň = mráz
+			-- fire out = freezing cold
 			if fuel <= 0 then
 				coldTimer += dt
 				if coldTimer >= 1 then
@@ -280,12 +280,12 @@ function DayNight.init()
 			else
 				Bus.fire("NightEnd", night)
 				if night >= Config.TOTAL_NIGHTS then
-					-- Kráľ ešte žije: stá noc sa opakuje
+					-- the King is still alive: the hundredth night repeats
 					Net.notify(nil, Config.FinalBoss.retry, "story")
 					timeLeft = NIGHT
 					Bus.fire("NightStart", night)
 				else
-					Net.notify(nil, "Prežil si noc " .. night .. "!", "good")
+					Net.notify(nil, "You survived night " .. night .. "!", "good")
 					startDay(night + 1)
 				end
 			end

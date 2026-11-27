@@ -1,6 +1,6 @@
--- Všetky nepriateľské príšery a bossovia: spawn, pohyb (AI), útoky,
--- HP bary, čísla poškodenia a smrť.
--- zone = 0 znamená svet, inak číslo kapitoly (dungeon).
+-- All hostile monsters and bosses: spawning, movement (AI), attacks,
+-- HP bars, damage numbers and death.
+-- zone = 0 means the world, otherwise it's the chapter number (dungeon).
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
@@ -194,7 +194,7 @@ function Enemies.spawn(def, position: Vector3, opts)
 end
 
 ---------------------------------------------------------------------------
--- Poškodenie a smrť
+-- Damage and death
 ---------------------------------------------------------------------------
 local function updateBar(entry)
 	if entry.hpFill then
@@ -209,7 +209,7 @@ local function die(entry, killer: Player?)
 	entry.dead = true
 	active[entry] = nil
 
-	-- XP: boss dá XP všetkým, čo ho zranili; bežná príšera tomu, kto ju zabil
+	-- XP: a boss gives XP to everyone who hit it; a normal monster to whoever killed it
 	if entry.isBoss then
 		for p in entry.contributors do
 			if p.Parent then
@@ -241,7 +241,7 @@ function Enemies.damage(entry, amount: number, attacker: Player?)
 	if entry.shielded then
 		if attacker and os.clock() - entry.lastShieldMsg > 2 then
 			entry.lastShieldMsg = os.clock()
-			popupText(entry.body, "IMÚNNY", Color3.fromRGB(180, 180, 255))
+			popupText(entry.body, "IMMUNE", Color3.fromRGB(180, 180, 255))
 			Net.notify(attacker, Config.FinalBoss.shieldText, "bad")
 		end
 		return
@@ -268,7 +268,7 @@ function Enemies.setShielded(entry, value: boolean)
 end
 
 ---------------------------------------------------------------------------
--- Dotazy
+-- Queries
 ---------------------------------------------------------------------------
 function Enemies.getNear(pos: Vector3, radius: number, zone: number)
 	local list = {}
@@ -297,7 +297,7 @@ function Enemies.clearZone(zone: number)
 	end
 end
 
--- Ráno: nočné príšery zhoria na slnku
+-- Dawn: night monsters burn up in the sun
 function Enemies.burnAtDawn()
 	for entry in active do
 		if entry.burnsInDay then
@@ -307,7 +307,7 @@ function Enemies.burnAtDawn()
 end
 
 ---------------------------------------------------------------------------
--- Úder bossa do zeme
+-- Boss ground slam
 ---------------------------------------------------------------------------
 local function bossSlam(entry)
 	local cfg = Config.BossSlam
@@ -350,7 +350,7 @@ local function bossSlam(entry)
 end
 
 ---------------------------------------------------------------------------
--- AI slučka
+-- AI loop
 ---------------------------------------------------------------------------
 local function step(dt: number)
 	local chars = PlayerData.aliveCharacters()
@@ -364,7 +364,7 @@ local function step(dt: number)
 		end
 		local pos = flat(entry.body.Position)
 
-		-- svetlo ohňa páli nočné príšery
+		-- the fire's light burns night monsters
 		if entry.burnsInFire and entry.zone == 0 then
 			local toCamp = pos - flat(CAMP)
 			if toCamp.Magnitude < fireRadius then
@@ -379,7 +379,7 @@ local function step(dt: number)
 			end
 		end
 
-		-- najbližší hráč v rovnakej zóne
+		-- nearest player in the same zone
 		local target, best = nil, entry.aggro
 		for _, c in chars do
 			if c.player:GetAttribute("Dungeon") == entry.zone then
@@ -400,7 +400,7 @@ local function step(dt: number)
 		local newPos = pos
 		if dist > entry.range * 0.75 then
 			newPos = pos + unit * math.min(entry.speed * dt, dist)
-			-- nočná príšera nevojde do svetla
+			-- night monsters won't step into the light
 			if entry.burnsInFire and entry.zone == 0 and (newPos - flat(CAMP)).Magnitude < fireRadius then
 				newPos = pos
 			end

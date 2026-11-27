@@ -1,4 +1,4 @@
--- Posledný Plameň: obrazovka hráča (HUD), crafting menu a ovládanie.
+-- Survive 100 Nights: player HUD, crafting menu and controls.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -17,7 +17,7 @@ local UseItemRemote = Remotes:WaitForChild("UseItem") :: RemoteEvent
 local NotifyRemote = Remotes:WaitForChild("Notify") :: RemoteEvent
 
 ---------------------------------------------------------------------------
--- UI pomocníci
+-- UI helpers
 ---------------------------------------------------------------------------
 local FONT = Enum.Font.GothamBold
 local PANEL = Color3.fromRGB(18, 16, 22)
@@ -71,7 +71,7 @@ local function fmtTime(s: number): string
 end
 
 ---------------------------------------------------------------------------
--- Rozloženie HUD
+-- HUD layout
 ---------------------------------------------------------------------------
 local gui = make("ScreenGui", {
 	Name = "HUD",
@@ -80,7 +80,7 @@ local gui = make("ScreenGui", {
 	Parent = player:WaitForChild("PlayerGui"),
 })
 
--- hore v strede: noc / deň + čas
+-- top center: night / day + time
 local timePanel = panel({ Parent = gui, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(300, 74) })
 local phaseLabel = label({ Parent = timePanel, Size = UDim2.new(1, -12, 0, 32), Position = UDim2.fromOffset(6, 4), TextColor3 = ACCENT })
 local timerLabel = label({ Parent = timePanel, Size = UDim2.new(1, -12, 0, 18), Position = UDim2.fromOffset(6, 36) })
@@ -91,20 +91,20 @@ local bossPanel = panel({ Parent = gui, AnchorPoint = Vector2.new(0.5, 0), Posit
 local bossName = label({ Parent = bossPanel, Size = UDim2.new(1, -12, 0, 18), Position = UDim2.fromOffset(6, 2), TextColor3 = Color3.fromRGB(255, 210, 120) })
 local bossFill, bossText = bar(bossPanel, UDim2.fromOffset(6, 22), UDim2.new(1, -12, 0, 16), Color3.fromRGB(200, 40, 40))
 
--- hore vľavo: HP, level, XP
+-- top left: HP, level, XP
 local statsPanel = panel({ Parent = gui, Position = UDim2.fromOffset(10, 10), Size = UDim2.fromOffset(250, 84) })
 local hpFill, hpText = bar(statsPanel, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 24), Color3.fromRGB(200, 50, 60))
 local levelLabel = label({ Parent = statsPanel, Size = UDim2.new(1, -16, 0, 18), Position = UDim2.fromOffset(8, 36), TextXAlignment = Enum.TextXAlignment.Left })
 local xpFill, xpText = bar(statsPanel, UDim2.fromOffset(8, 58), UDim2.new(1, -16, 0, 16), Color3.fromRGB(90, 140, 255))
 
--- hore vpravo: oheň a úlomky
+-- top right: fire and shards
 local firePanel = panel({ Parent = gui, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), Size = UDim2.fromOffset(230, 64) })
 local fuelFill, fuelText = bar(firePanel, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 22), ACCENT)
 local keysLabel = label({ Parent = firePanel, Size = UDim2.new(1, -16, 0, 20), Position = UDim2.fromOffset(8, 36), TextColor3 = Color3.fromRGB(255, 220, 140) })
 
--- vľavo: inventár
+-- left: inventory
 local invPanel = panel({ Parent = gui, Position = UDim2.fromOffset(10, 104), Size = UDim2.fromOffset(200, 40 + #Config.ItemOrder * 22) })
-label({ Parent = invPanel, Text = "INVENTÁR", Size = UDim2.new(1, -16, 0, 20), Position = UDim2.fromOffset(8, 6), TextColor3 = ACCENT })
+label({ Parent = invPanel, Text = "INVENTORY", Size = UDim2.new(1, -16, 0, 20), Position = UDim2.fromOffset(8, 6), TextColor3 = ACCENT })
 local invLabels: { [string]: TextLabel } = {}
 for i, item in Config.ItemOrder do
 	local def = Config.Items[item]
@@ -113,7 +113,7 @@ for i, item in Config.ItemOrder do
 	invLabels[item] = label({ Parent = row, Size = UDim2.new(1, -20, 1, 0), Position = UDim2.fromOffset(20, 0), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.Gotham })
 end
 
--- výbava
+-- gear
 local equipLabel = label({
 	Parent = gui,
 	AnchorPoint = Vector2.new(0, 1),
@@ -124,7 +124,7 @@ local equipLabel = label({
 	Font = Enum.Font.Gotham,
 })
 
--- nápoveda
+-- controls hint
 label({
 	Parent = gui,
 	AnchorPoint = Vector2.new(0, 1),
@@ -134,10 +134,10 @@ label({
 	TextStrokeTransparency = 0.4,
 	TextColor3 = Color3.fromRGB(200, 200, 200),
 	Font = Enum.Font.Gotham,
-	Text = "Klik/F = útok   E = ťažiť/interakcia   C = crafting   1 = bobule   2 = obväz",
+	Text = "Click/F = attack   E = harvest/interact   C = crafting   1 = berries   2 = bandage",
 })
 
--- tlačidlá (aj pre mobil)
+-- buttons (also for mobile)
 local buttonRow = make("Frame", {
 	Parent = gui,
 	BackgroundTransparency = 1,
@@ -162,7 +162,7 @@ local function button(text: string, color: Color3, onClick: () -> ()): TextButto
 	return b
 end
 
--- notifikácie vpravo
+-- notifications on the right
 local feed = make("Frame", {
 	Parent = gui,
 	BackgroundTransparency = 1,
@@ -173,7 +173,7 @@ local feed = make("Frame", {
 	make("UIListLayout", { Padding = UDim.new(0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder }),
 })
 
--- veľký nápis v strede
+-- big banner in the center
 local banner = label({
 	Parent = gui,
 	AnchorPoint = Vector2.new(0.5, 0.5),
@@ -186,7 +186,7 @@ local banner = label({
 	TextStrokeColor3 = Color3.new(0, 0, 0),
 })
 
--- príbehový text dole
+-- story text at the bottom
 local storyPanel = panel({
 	Parent = gui,
 	AnchorPoint = Vector2.new(0.5, 1),
@@ -206,7 +206,7 @@ local storyText = label({
 })
 
 ---------------------------------------------------------------------------
--- Notifikácie
+-- Notifications
 ---------------------------------------------------------------------------
 local COLORS = {
 	info = Color3.fromRGB(235, 235, 235),
@@ -288,8 +288,8 @@ local craftPanel = panel({
 	ZIndex = 5,
 })
 make("UIStroke", { Parent = craftPanel, Color = ACCENT, Thickness = 2 })
-label({ Parent = craftPanel, Text = "PRACOVNÝ STÔL", Size = UDim2.new(1, -60, 0, 28), Position = UDim2.fromOffset(12, 8), TextColor3 = ACCENT, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5 })
-label({ Parent = craftPanel, Text = "Craftovať sa dá len pri táboráku", Size = UDim2.new(1, -24, 0, 14), Position = UDim2.fromOffset(12, 38), Font = Enum.Font.Gotham, TextColor3 = Color3.fromRGB(180, 180, 180), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5 })
+label({ Parent = craftPanel, Text = "WORKBENCH", Size = UDim2.new(1, -60, 0, 28), Position = UDim2.fromOffset(12, 8), TextColor3 = ACCENT, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5 })
+label({ Parent = craftPanel, Text = "You can only craft at the campfire", Size = UDim2.new(1, -24, 0, 14), Position = UDim2.fromOffset(12, 38), Font = Enum.Font.Gotham, TextColor3 = Color3.fromRGB(180, 180, 180), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5 })
 local closeBtn = make("TextButton", { Parent = craftPanel, Text = "X", Font = FONT, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), BackgroundColor3 = Color3.fromRGB(150, 40, 40), Size = UDim2.fromOffset(32, 32), Position = UDim2.new(1, -42, 0, 8), ZIndex = 6 }, { corner() })
 
 local list = make("ScrollingFrame", {
@@ -321,15 +321,15 @@ end
 local function describe(recipe): string
 	if recipe.consumable then
 		local d = Config.Items[recipe.id]
-		return "Lieči +" .. d.heal .. " HP"
+		return "Heals +" .. d.heal .. " HP"
 	end
 	local d = Config.Equipment[recipe.id]
 	if d.slot == "weapon" then
-		return "Zbraň: " .. d.damage .. " poškodenie"
+		return "Weapon: " .. d.damage .. " damage"
 	elseif d.slot == "armor" then
-		return "Brnenie: -" .. math.floor(d.defense * 100) .. " % poškodenia"
+		return "Armor: -" .. math.floor(d.defense * 100) .. "% damage taken"
 	end
-	return "Krompáč úrovne " .. d.tier
+	return "Tier " .. d.tier .. " pickaxe"
 end
 
 for i, recipe in Config.Recipes do
@@ -345,7 +345,7 @@ for i, recipe in Config.Recipes do
 		Font = FONT,
 		TextScaled = true,
 		TextColor3 = Color3.new(1, 1, 1),
-		Text = "Vyrobiť",
+		Text = "Craft",
 		ZIndex = 6,
 	}, { corner(), make("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8) }) })
 	btn.Activated:Connect(function()
@@ -364,13 +364,13 @@ local function refreshCrafting()
 			end
 		end
 		if owned then
-			row.button.Text = "Vlastníš"
+			row.button.Text = "Owned"
 			row.button.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
 		elseif affordable then
-			row.button.Text = "Vyrobiť"
+			row.button.Text = "Craft"
 			row.button.BackgroundColor3 = Color3.fromRGB(60, 150, 70)
 		else
-			row.button.Text = "Chýba"
+			row.button.Text = "Missing"
 			row.button.BackgroundColor3 = Color3.fromRGB(110, 50, 50)
 		end
 		row.cost.TextColor3 = affordable and Color3.fromRGB(200, 230, 200) or Color3.fromRGB(230, 150, 150)
@@ -386,15 +386,15 @@ end
 closeBtn.Activated:Connect(toggleCrafting)
 
 button("🔨 Crafting (C)", Color3.fromRGB(150, 95, 40), toggleCrafting)
-local berryBtn = button("🍓 Bobule (1)", Color3.fromRGB(150, 40, 70), function()
+local berryBtn = button("🍓 Berries (1)", Color3.fromRGB(150, 40, 70), function()
 	UseItemRemote:FireServer("Berry")
 end)
-local bandageBtn = button("🩹 Obväz (2)", Color3.fromRGB(90, 90, 100), function()
+local bandageBtn = button("🩹 Bandage (2)", Color3.fromRGB(90, 90, 100), function()
 	UseItemRemote:FireServer("Bandage")
 end)
 
 ---------------------------------------------------------------------------
--- Aktualizácia hodnôt
+-- Updating values
 ---------------------------------------------------------------------------
 local function refreshInventory()
 	for item, lbl in invLabels do
@@ -402,10 +402,10 @@ local function refreshInventory()
 		lbl.Text = Config.Items[item].name .. ": " .. n
 		lbl.TextColor3 = n > 0 and Color3.new(1, 1, 1) or Color3.fromRGB(120, 120, 120)
 	end
-	berryBtn.Text = "🍓 Bobule ×" .. (player:GetAttribute("inv_Berry") or 0)
-	bandageBtn.Text = "🩹 Obväz ×" .. (player:GetAttribute("inv_Bandage") or 0)
+	berryBtn.Text = "🍓 Berries ×" .. (player:GetAttribute("inv_Berry") or 0)
+	bandageBtn.Text = "🩹 Bandage ×" .. (player:GetAttribute("inv_Bandage") or 0)
 
-	local best = { weapon = Config.FISTS.name, armor = "žiadne", tool = "žiadny" }
+	local best = { weapon = Config.FISTS.name, armor = "none", tool = "none" }
 	local bestVal = { weapon = Config.FISTS.damage, armor = 0, tool = 0 }
 	for id, d in Config.Equipment do
 		if player:GetAttribute("eq_" .. id) then
@@ -440,7 +440,7 @@ local function refreshBoss()
 	local hp = player:GetAttribute("BossHP") or 0
 	local maxHp = player:GetAttribute("BossMaxHP") or 1
 	bossPanel.Visible = true
-	bossName.Text = name .. (player:GetAttribute("BossShielded") and "  (IMÚNNY)" or "")
+	bossName.Text = name .. (player:GetAttribute("BossShielded") and "  (IMMUNE)" or "")
 	bossFill.Size = UDim2.fromScale(math.clamp(hp / maxHp, 0, 1), 1)
 	bossText.Text = hp .. " / " .. maxHp
 end
@@ -460,36 +460,36 @@ refreshBoss()
 
 local victoryShown = false
 RunService.RenderStepped:Connect(function()
-	-- čas a fáza
+	-- time and phase
 	local nightN = State:GetAttribute("Night") or 1
 	local isNight = State:GetAttribute("IsNight")
 	if State:GetAttribute("Won") then
-		phaseLabel.Text = "☀ VÍŤAZSTVO ☀"
-		timerLabel.Text = "Prežil si 100 nocí"
+		phaseLabel.Text = "☀ VICTORY ☀"
+		timerLabel.Text = "You survived 100 nights"
 		if not victoryShown then
 			victoryShown = true
-			showBanner("PREŽIL SI 100 NOCÍ!")
+			showBanner("YOU SURVIVED 100 NIGHTS!")
 		end
 	elseif isNight then
-		phaseLabel.Text = "🌙 NOC " .. nightN .. " / " .. Config.TOTAL_NIGHTS
+		phaseLabel.Text = "🌙 NIGHT " .. nightN .. " / " .. Config.TOTAL_NIGHTS
 		phaseLabel.TextColor3 = Color3.fromRGB(150, 160, 255)
-		timerLabel.Text = "Do svitania: " .. fmtTime(State:GetAttribute("TimeLeft") or 0)
+		timerLabel.Text = "Until dawn: " .. fmtTime(State:GetAttribute("TimeLeft") or 0)
 	else
-		phaseLabel.Text = "☀ DEŇ " .. nightN
+		phaseLabel.Text = "☀ DAY " .. nightN
 		phaseLabel.TextColor3 = ACCENT
-		timerLabel.Text = "Do noci: " .. fmtTime(State:GetAttribute("TimeLeft") or 0)
+		timerLabel.Text = "Until night: " .. fmtTime(State:GetAttribute("TimeLeft") or 0)
 	end
 	local ch = Config.Chapters[State:GetAttribute("Chapter") or 1]
 	chapterLabel.Text = ch and ch.title or ""
 
-	-- oheň a úlomky
+	-- fire and shards
 	local fuel = State:GetAttribute("Fuel") or 0
 	fuelFill.Size = UDim2.fromScale(math.clamp(fuel / Config.Fire.max, 0, 1), 1)
 	fuelFill.BackgroundColor3 = fuel > 25 and ACCENT or Color3.fromRGB(200, 60, 40)
-	fuelText.Text = fuel > 0 and ("🔥 Plameň " .. fuel .. " %") or "❄ OHEŇ VYHASOL!"
-	keysLabel.Text = "✦ Úlomky plameňa: " .. (State:GetAttribute("Keys") or 0) .. " / " .. #Config.Chapters
+	fuelText.Text = fuel > 0 and ("🔥 Flame " .. fuel .. "%") or "❄ THE FIRE IS OUT!"
+	keysLabel.Text = "✦ Flame Shards: " .. (State:GetAttribute("Keys") or 0) .. " / " .. #Config.Chapters
 
-	-- zdravie
+	-- health
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if hum then
@@ -499,7 +499,7 @@ RunService.RenderStepped:Connect(function()
 end)
 
 ---------------------------------------------------------------------------
--- Ovládanie
+-- Controls
 ---------------------------------------------------------------------------
 local holdingAttack = false
 local lastAttack = 0
@@ -539,7 +539,7 @@ UserInputService.InputEnded:Connect(function(input)
 	end
 end)
 
--- F, gamepad R2 a dotykové tlačidlo na mobile
+-- F, gamepad R2 and the touch button on mobile
 ContextActionService:BindAction("Attack", function(_, inputState)
 	if inputState == Enum.UserInputState.Begin then
 		holdingAttack = true

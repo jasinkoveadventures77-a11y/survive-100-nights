@@ -1,4 +1,4 @@
--- Craftenie pri táboráku.
+-- Crafting at the campfire.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
@@ -25,18 +25,18 @@ local function onCraft(player: Player, recipeId: any)
 	local char = player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root or (root.Position - World.CAMP_POS).Magnitude > Config.Fire.craftRange then
-		Net.notify(player, "Craftovať môžeš len pri táboráku!", "bad")
+		Net.notify(player, "You can only craft at the campfire!", "bad")
 		return
 	end
 
 	local isItem = recipe.consumable == true
 	local def = isItem and Config.Items[recipe.id] or Config.Equipment[recipe.id]
 	if not isItem and PlayerData.hasEquip(player, recipe.id) then
-		Net.notify(player, "To už máš.", "info")
+		Net.notify(player, "You already have that.", "info")
 		return
 	end
 	if not PlayerData.hasAll(player, recipe.cost) then
-		Net.notify(player, "Nemáš dosť surovín.", "bad")
+		Net.notify(player, "Not enough materials.", "bad")
 		return
 	end
 
@@ -49,7 +49,7 @@ local function onCraft(player: Player, recipeId: any)
 		PlayerData.giveEquip(player, recipe.id)
 	end
 	PlayerData.addXP(player, 10)
-	Net.notify(player, "Vyrobil si: " .. def.name, "good")
+	Net.notify(player, "Crafted: " .. def.name, "good")
 end
 
 function Crafting.init()
